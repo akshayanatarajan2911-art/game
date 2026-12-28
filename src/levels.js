@@ -27,10 +27,16 @@ export function createLevelData(levelNumber) {
         { x: 350, y: 120, w: 20, h: 125, axis: "y", min: 55, max: 390, speed: 125, dir: 1 },
         { x: 560, y: 260, w: 120, h: 20, axis: "x", min: 480, max: 730, speed: 115, dir: -1 },
       ],
-      hazards: [],
+      hazards: [
+        { x: 280, y: 150, r: 16, vx: 0, vy: 115, minY: 75, maxY: 315 },
+        { x: 545, y: 420, r: 16, vx: 110, vy: 0, minX: 465, maxX: 735 },
+      ],
       objectives: {
         mode: "dual",
-        targets: [],
+        targets: [
+          { id: "A", label: "Target A", x: 310, y: 115, r: 28, completed: false },
+          { id: "B", label: "Target B", x: 655, y: 465, r: 28, completed: false },
+        ],
       },
     };
   }

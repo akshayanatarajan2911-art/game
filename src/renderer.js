@@ -388,6 +388,40 @@ export class GameRenderer {
     }
   }
 
+  renderHazards(hazards) {
+    const ctx = this.ctx;
+    if (!hazards) return;
+
+    for (const h of hazards) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.rotate(this.time * 2.5);
+
+      // Spiked drifting buoy/mine
+      ctx.fillStyle = "#7f1d1d";
+      ctx.strokeStyle = "#fca5a5";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (h.r - 2), Math.sin(a) * (h.r - 2));
+        ctx.lineTo(Math.cos(a) * (h.r + 7), Math.sin(a) * (h.r + 7));
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, h.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
@@ -398,6 +432,7 @@ export class GameRenderer {
       this.renderObjectives(state.objectives, state.currentLevel);
       this.renderObstacles(state.levelData.obstacles);
       this.renderGates(state.levelData.gates);
+      this.renderHazards(state.levelData.hazards);
     }
     this.renderBoat(state.boat);
   }
