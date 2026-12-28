@@ -301,12 +301,44 @@ export class GameRenderer {
     }
   }
 
+  renderFinishLine(finish, unlocked = true) {
+    const ctx = this.ctx;
+    if (!finish) return;
+
+    ctx.save();
+    const cell = 14;
+    const cols = Math.ceil(finish.w / cell);
+    const rows = Math.ceil(finish.h / cell);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? "#ffffff" : "#0f172a";
+        ctx.fillRect(
+          finish.x + c * cell,
+          finish.y + r * cell,
+          Math.min(cell, finish.w - c * cell),
+          Math.min(cell, finish.h - r * cell)
+        );
+      }
+    }
+
+    ctx.strokeStyle = unlocked ? "#10b981" : "#f59e0b";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(finish.x - 2, finish.y - 2, finish.w + 4, finish.h + 4);
+
+    ctx.fillStyle = unlocked ? "#10b981" : "#f59e0b";
+    ctx.font = "700 11px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(unlocked ? "FINISH" : "LOCKED", finish.x + finish.w / 2, finish.y - 10);
+    ctx.restore();
+  }
+
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
     this.renderWaterBackground(state.currentLevel);
     if (state.levelData) {
       this.renderCurrents(state.levelData.currents);
+      this.renderFinishLine(state.levelData.finish, state.objectives.allComplete);
       this.renderObstacles(state.levelData.obstacles);
       this.renderGates(state.levelData.gates);
     }

@@ -181,15 +181,19 @@ function updateBoatPhysics(dt) {
   }
 }
 
+function update(dt) {
+  if (state.phase !== GAME_STATES.PLAYING) return;
+  state.elapsedTime += dt;
+  state.timeRemaining = Math.max(0, state.timeRemaining - dt);
+  updateGates(dt);
+  updateBoatPhysics(dt);
+}
+
 function gameLoop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
-  if (state.phase === GAME_STATES.PLAYING) {
-    updateGates(dt);
-    updateBoatPhysics(dt);
-  }
-
+  update(dt);
   renderer.renderFrame(state, dt);
   requestAnimationFrame(gameLoop);
 }
