@@ -243,8 +243,8 @@ function updateObjectives() {
   }
 
   // Finish-line detection only when all objectives are complete
-  if (obj.allComplete && state.levelData?.finish) {
-    if (circleIntersectsRect(boat.x, boat.y, boat.radius, state.levelData.finish)) {
+  if (state.levelData?.finish && circleIntersectsRect(boat.x, boat.y, boat.radius, state.levelData.finish)) {
+    if (obj.allComplete) {
       const timeBonus = Math.round(state.timeRemaining * 15);
       const penalty = state.collisions * 35;
       state.score = Math.max(0, state.score + 500 + timeBonus - penalty);
@@ -253,6 +253,10 @@ function updateObjectives() {
         state.bestScores[state.currentLevel] = state.score;
       }
       state.phase = GAME_STATES.LEVEL_COMPLETE;
+    } else {
+      // Gently push boat back so finish line cannot be crossed prematurely
+      boat.x = Math.min(boat.x, state.levelData.finish.x - boat.radius - 2);
+      boat.vx = Math.min(boat.vx, -90);
     }
   }
 }
