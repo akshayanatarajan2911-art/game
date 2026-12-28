@@ -26,6 +26,11 @@ if (saved) {
   audio.setMusicEnabled(state.settings.musicEnabled);
 }
 
+const initialToggleSfx = document.getElementById("toggleSfx");
+const initialToggleMusic = document.getElementById("toggleMusic");
+if (initialToggleSfx) initialToggleSfx.checked = state.settings.sfxEnabled;
+if (initialToggleMusic) initialToggleMusic.checked = state.settings.musicEnabled;
+
 // Menu DOM elements
 const menuOverlay = document.getElementById("menuOverlay");
 const instructionsOverlay = document.getElementById("instructionsOverlay");
