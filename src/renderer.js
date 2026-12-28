@@ -173,10 +173,59 @@ export class GameRenderer {
     ctx.restore();
   }
 
+  renderCurrents(currents) {
+    const ctx = this.ctx;
+    if (!currents) return;
+
+    for (const c of currents) {
+      ctx.save();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(c.x, c.y, c.w, c.h, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // Animated directional flow chevrons
+      const angle = Math.atan2(c.fy, c.fx);
+      const speed = Math.hypot(c.fx, c.fy) * 0.22;
+      const offset = (this.time * speed) % 44;
+
+      ctx.beginPath();
+      ctx.roundRect(c.x + 2, c.y + 2, c.w - 4, c.h - 4, 12);
+      ctx.clip();
+
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.7)";
+      ctx.lineWidth = 2.5;
+      const cols = Math.ceil(c.w / 44) + 2;
+      const rows = Math.ceil(c.h / 36) + 1;
+      for (let r = 0; r < rows; r++) {
+        for (let col = -1; col < cols; col++) {
+          const px = c.x + col * 44 + offset;
+          const py = c.y + 18 + r * 36;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(-7, -6);
+          ctx.lineTo(5, 0);
+          ctx.lineTo(-7, 6);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
     this.renderWaterBackground(state.currentLevel);
+    if (state.levelData) {
+      this.renderCurrents(state.levelData.currents);
+    }
     this.renderBoat(state.boat);
   }
 }

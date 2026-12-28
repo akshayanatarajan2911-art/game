@@ -6,7 +6,8 @@
 import { GAME_STATES, createInitialState } from "./src/state.js";
 import { InputManager } from "./src/input.js";
 import { GameRenderer } from "./src/renderer.js";
-import { clamp } from "./src/physics.js";
+import { clamp, pointInRect } from "./src/physics.js";
+import { createLevelData } from "./src/levels.js";
 
 const canvas = document.getElementById("gameCanvas");
 const state = createInitialState();
@@ -43,7 +44,25 @@ function setSelectedLevel(level) {
 selectLevel1.addEventListener("click", () => setSelectedLevel(1));
 selectLevel2.addEventListener("click", () => setSelectedLevel(2));
 
+function loadLevel(levelNumber) {
+  state.currentLevel = levelNumber;
+  state.levelData = createLevelData(levelNumber);
+  state.boat.x = state.levelData.start.x;
+  state.boat.y = state.levelData.start.y;
+  state.boat.vx = 0;
+  state.boat.vy = 0;
+  state.boat.angle = state.levelData.start.angle;
+  state.boat.speed = 0;
+  state.boat.hitCooldown = 0;
+  state.timeRemaining = state.levelData.timeLimit;
+  state.elapsedTime = 0;
+  state.collisions = 0;
+}
+
+loadLevel(1);
+
 btnPlay.addEventListener("click", () => {
+  loadLevel(state.currentLevel);
   state.phase = GAME_STATES.PLAYING;
   showOverlay(null);
 });
@@ -71,6 +90,16 @@ function updateBoatPhysics(dt) {
   if (move.x !== 0 || move.y !== 0) {
     boat.vx += move.x * accel * dt;
     boat.vy += move.y * accel * dt;
+  }
+
+  // Apply directional water current forces
+  if (state.levelData?.currents) {
+    for (const current of state.levelData.currents) {
+      if (pointInRect(boat.x, boat.y, current)) {
+        boat.vx += current.fx * dt;
+        boat.vy += current.fy * dt;
+      }
+    }
   }
 
   // Water resistance / momentum decay
