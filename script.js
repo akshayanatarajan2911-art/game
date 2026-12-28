@@ -39,10 +39,60 @@ function refreshBestScoresUI() {
 
 refreshBestScoresUI();
 
+const pauseOverlay = document.getElementById("pauseOverlay");
+const resultOverlay = document.getElementById("resultOverlay");
+const resultTitle = document.getElementById("resultTitle");
+const resultMessage = document.getElementById("resultMessage");
+const resultScore = document.getElementById("resultScore");
+const resultTime = document.getElementById("resultTime");
+const resultHits = document.getElementById("resultHits");
+const btnPause = document.getElementById("btnPause");
+const btnRestartHud = document.getElementById("btnRestartHud");
+const btnResume = document.getElementById("btnResume");
+const btnRestartPause = document.getElementById("btnRestartPause");
+const btnMenuPause = document.getElementById("btnMenuPause");
+const btnNextLevel = document.getElementById("btnNextLevel");
+const btnRetry = document.getElementById("btnRetry");
+const btnMenuResult = document.getElementById("btnMenuResult");
+
 function showOverlay(target) {
-  [menuOverlay, instructionsOverlay, settingsOverlay].forEach((el) => {
-    el.classList.toggle("active", el === target);
+  [menuOverlay, instructionsOverlay, settingsOverlay, pauseOverlay, resultOverlay].forEach((el) => {
+    if (el) el.classList.toggle("active", el === target);
   });
+}
+
+function showResultOverlay(isWin) {
+  resultTitle.textContent = isWin ? `Level ${state.currentLevel} Completed!` : "Time's Up!";
+  resultMessage.textContent = isWin
+    ? (state.currentLevel === 1 ? "Ready for the Advanced Current Challenge?" : "You conquered both Boat Sprint courses!")
+    : "The clock ran out. Try again and ride the currents!";
+  resultScore.textContent = String(Math.round(state.score));
+  resultTime.textContent = `${state.timeRemaining.toFixed(1)}s`;
+  resultHits.textContent = String(state.collisions);
+  btnNextLevel.style.display = isWin && state.currentLevel === 1 ? "block" : "none";
+  showOverlay(resultOverlay);
+}
+
+function startLevel(levelNumber) {
+  loadLevel(levelNumber);
+  state.phase = GAME_STATES.PLAYING;
+  showOverlay(null);
+}
+
+function togglePause() {
+  if (state.phase === GAME_STATES.PLAYING) {
+    state.phase = GAME_STATES.PAUSED;
+    showOverlay(pauseOverlay);
+  } else if (state.phase === GAME_STATES.PAUSED) {
+    state.phase = GAME_STATES.PLAYING;
+    showOverlay(null);
+  }
+}
+
+function returnToMenu() {
+  state.phase = GAME_STATES.MENU;
+  refreshBestScoresUI();
+  showOverlay(menuOverlay);
 }
 
 function setSelectedLevel(level) {
@@ -92,6 +142,27 @@ btnCloseSettings.addEventListener("click", () => {
   state.settings.musicEnabled = toggleMusic.checked;
   showOverlay(menuOverlay);
 });
+
+btnPause.addEventListener("click", togglePause);
+btnRestartHud.addEventListener("click", () => startLevel(state.currentLevel));
+btnResume.addEventListener("click", togglePause);
+btnRestartPause.addEventListener("click", () => startLevel(state.currentLevel));
+btnMenuPause.addEventListener("click", returnToMenu);
+btnNextLevel.addEventListener("click", () => startLevel(2));
+btnRetry.addEventListener("click", () => startLevel(state.currentLevel));
+btnMenuResult.addEventListener("click", returnToMenu);
+
+input.onPauseToggle = togglePause;
+input.onRestart = () => {
+  if (state.phase === GAME_STATES.PLAYING || state.phase === GAME_STATES.PAUSED || state.phase === GAME_STATES.GAME_OVER || state.phase === GAME_STATES.LEVEL_COMPLETE) {
+    startLevel(state.currentLevel);
+  }
+};
+input.onStart = () => {
+  if (state.phase === GAME_STATES.MENU) {
+    startLevel(state.currentLevel);
+  }
+};
 
 input.attach();
 
@@ -286,6 +357,7 @@ function updateObjectives() {
         refreshBestScoresUI();
       }
       state.phase = GAME_STATES.LEVEL_COMPLETE;
+      showResultOverlay(true);
     } else {
       // Gently push boat back so finish line cannot be crossed prematurely
       boat.x = Math.min(boat.x, state.levelData.finish.x - boat.radius - 2);
@@ -327,6 +399,7 @@ function update(dt) {
   state.timeRemaining = Math.max(0, state.timeRemaining - dt);
   if (state.timeRemaining <= 0) {
     state.phase = GAME_STATES.GAME_OVER;
+    showResultOverlay(false);
     return;
   }
   updateDynamicCurrents();
