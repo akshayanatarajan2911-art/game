@@ -61,20 +61,50 @@ input.attach();
 
 let lastTime = performance.now();
 
-function updateBoatControls(dt) {
+function updateBoatPhysics(dt) {
   const move = input.getMovementVector();
   const boat = state.boat;
-  const speed = 220;
-
-  boat.x = clamp(boat.x + move.x * speed * dt, 34, canvas.width - 34);
-  boat.y = clamp(boat.y + move.y * speed * dt, 58, canvas.height - 58);
+  const accel = 540;
+  const drag = 2.6;
+  const maxSpeed = 270;
 
   if (move.x !== 0 || move.y !== 0) {
-    const targetAngle = Math.atan2(move.y, move.x);
+    boat.vx += move.x * accel * dt;
+    boat.vy += move.y * accel * dt;
+  }
+
+  // Water resistance / momentum decay
+  const damping = Math.exp(-drag * dt);
+  boat.vx *= damping;
+  boat.vy *= damping;
+
+  // Clamp top speed
+  const speed = Math.hypot(boat.vx, boat.vy);
+  if (speed > maxSpeed) {
+    const scale = maxSpeed / speed;
+    boat.vx *= scale;
+    boat.vy *= scale;
+    boat.speed = maxSpeed;
+  } else {
+    boat.speed = speed;
+  }
+
+  boat.x = clamp(boat.x + boat.vx * dt, 34, canvas.width - 34);
+  boat.y = clamp(boat.y + boat.vy * dt, 58, canvas.height - 58);
+
+  if (boat.x <= 34 || boat.x >= canvas.width - 34) boat.vx *= -0.35;
+  if (boat.y <= 58 || boat.y >= canvas.height - 58) boat.vy *= -0.35;
+
+  if (boat.speed > 12) {
+    const targetAngle = Math.atan2(boat.vy, boat.vx);
     let diff = targetAngle - boat.angle;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    boat.angle += diff * Math.min(1, dt * 12);
+    boat.angle += diff * Math.min(1, dt * 10);
+  }
+
+  if (boat.hitCooldown > 0) {
+    boat.hitCooldown = Math.max(0, boat.hitCooldown - dt);
   }
 }
 
@@ -83,7 +113,7 @@ function gameLoop(now) {
   lastTime = now;
 
   if (state.phase === GAME_STATES.PLAYING) {
-    updateBoatControls(dt);
+    updateBoatPhysics(dt);
   }
 
   renderer.renderFrame(state, dt);
