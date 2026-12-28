@@ -8,11 +8,13 @@ import { InputManager } from "./src/input.js";
 import { GameRenderer } from "./src/renderer.js";
 import { clamp, pointInRect, resolveCircleRectPush, circleIntersectsCircle, circleIntersectsRect } from "./src/physics.js";
 import { createLevelData } from "./src/levels.js";
+import { AudioManager } from "./src/audio.js";
 
 const canvas = document.getElementById("gameCanvas");
 const state = createInitialState();
 const input = new InputManager();
 const renderer = new GameRenderer(canvas);
+const audio = new AudioManager();
 
 // Menu DOM elements
 const menuOverlay = document.getElementById("menuOverlay");
@@ -76,6 +78,8 @@ function showResultOverlay(isWin) {
 function startLevel(levelNumber) {
   loadLevel(levelNumber);
   state.phase = GAME_STATES.PLAYING;
+  audio.unlock();
+  if (state.settings.musicEnabled) audio.startMusic();
   showOverlay(null);
 }
 
@@ -140,6 +144,8 @@ btnCloseInstructions.addEventListener("click", () => showOverlay(menuOverlay));
 btnCloseSettings.addEventListener("click", () => {
   state.settings.sfxEnabled = toggleSfx.checked;
   state.settings.musicEnabled = toggleMusic.checked;
+  audio.setSfxEnabled(state.settings.sfxEnabled);
+  audio.setMusicEnabled(state.settings.musicEnabled);
   showOverlay(menuOverlay);
 });
 
@@ -255,6 +261,7 @@ function updateBoatPhysics(dt) {
       if (resolveCircleRectPush(boat, obs) && boat.hitCooldown <= 0) {
         boat.hitCooldown = 0.45;
         state.collisions += 1;
+        audio.playCollision();
       }
     }
   }
@@ -329,6 +336,7 @@ function updateObjectives() {
       active.completed = true;
       obj.currentStep += 1;
       state.score += 250;
+      audio.playCheckpoint();
       if (obj.currentStep >= obj.steps.length) {
         obj.allComplete = true;
       }
@@ -357,6 +365,7 @@ function updateObjectives() {
         refreshBestScoresUI();
       }
       state.phase = GAME_STATES.LEVEL_COMPLETE;
+      audio.playVictory();
       showResultOverlay(true);
     } else {
       // Gently push boat back so finish line cannot be crossed prematurely
@@ -399,6 +408,7 @@ function update(dt) {
   state.timeRemaining = Math.max(0, state.timeRemaining - dt);
   if (state.timeRemaining <= 0) {
     state.phase = GAME_STATES.GAME_OVER;
+    audio.playGameOver();
     showResultOverlay(false);
     return;
   }
