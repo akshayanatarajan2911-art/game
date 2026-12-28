@@ -9,12 +9,22 @@ import { GameRenderer } from "./src/renderer.js";
 import { clamp, pointInRect, resolveCircleRectPush, circleIntersectsCircle, circleIntersectsRect } from "./src/physics.js";
 import { createLevelData } from "./src/levels.js";
 import { AudioManager } from "./src/audio.js";
+import { loadSavedProgress, saveProgress } from "./src/storage.js";
 
 const canvas = document.getElementById("gameCanvas");
 const state = createInitialState();
 const input = new InputManager();
 const renderer = new GameRenderer(canvas);
 const audio = new AudioManager();
+
+const saved = loadSavedProgress();
+if (saved) {
+  state.bestScores = saved.bestScores;
+  state.completedLevels = saved.completedLevels;
+  state.settings = saved.settings;
+  audio.setSfxEnabled(state.settings.sfxEnabled);
+  audio.setMusicEnabled(state.settings.musicEnabled);
+}
 
 // Menu DOM elements
 const menuOverlay = document.getElementById("menuOverlay");
@@ -146,6 +156,7 @@ btnCloseSettings.addEventListener("click", () => {
   state.settings.musicEnabled = toggleMusic.checked;
   audio.setSfxEnabled(state.settings.sfxEnabled);
   audio.setMusicEnabled(state.settings.musicEnabled);
+  saveProgress(state);
   showOverlay(menuOverlay);
 });
 
@@ -364,6 +375,7 @@ function updateObjectives() {
         state.bestScores[state.currentLevel] = state.score;
         refreshBestScoresUI();
       }
+      saveProgress(state);
       state.phase = GAME_STATES.LEVEL_COMPLETE;
       audio.playVictory();
       showResultOverlay(true);
