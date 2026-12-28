@@ -9,6 +9,14 @@ export class GameRenderer {
     this.width = canvas.width;
     this.height = canvas.height;
     this.time = 0;
+
+    // Precomputed decorative glints so rendering stays smooth
+    this.glints = Array.from({ length: 28 }, (_, i) => ({
+      x: (i * 137) % this.width,
+      y: 68 + ((i * 73) % (this.height - 136)),
+      phase: i * 0.9,
+      size: 2 + (i % 3),
+    }));
   }
 
   clear() {
@@ -19,6 +27,7 @@ export class GameRenderer {
     const ctx = this.ctx;
     const isLevel2 = level === 2;
 
+    // Base water gradient
     const grad = ctx.createLinearGradient(0, 0, 0, this.height);
     if (isLevel2) {
       grad.addColorStop(0, "#0b2545");
@@ -26,40 +35,92 @@ export class GameRenderer {
       grad.addColorStop(1, "#0b2545");
     } else {
       grad.addColorStop(0, "#0369a1");
-      grad.addColorStop(0.5, "#0284c7");
-      grad.addColorStop(1, "#075985");
+      grad.addColorStop(0.5, "#0ea5e9");
+      grad.addColorStop(1, "#0369a1");
     }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // Subtle animated wave lines
+    // Animated wave ribbons
     ctx.save();
-    ctx.strokeStyle = isLevel2 ? "rgba(125, 211, 252, 0.12)" : "rgba(224, 242, 254, 0.16)";
+    ctx.strokeStyle = isLevel2 ? "rgba(125, 211, 252, 0.14)" : "rgba(224, 242, 254, 0.22)";
     ctx.lineWidth = 2;
-    const step = 48;
-    for (let y = 24; y < this.height; y += step) {
+    const step = 44;
+    for (let y = 64; y < this.height - 54; y += step) {
       ctx.beginPath();
       for (let x = 0; x <= this.width; x += 24) {
-        const offset = Math.sin(x * 0.02 + this.time * 2 + y * 0.05) * 4;
+        const speed = isLevel2 ? 3.2 : 2.0;
+        const offset = Math.sin(x * 0.02 + this.time * speed + y * 0.05) * (isLevel2 ? 5 : 3.5);
         if (x === 0) ctx.moveTo(x, y + offset);
         else ctx.lineTo(x, y + offset);
       }
       ctx.stroke();
     }
+
+    // Sunlight glints
+    for (const g of this.glints) {
+      const alpha = 0.12 + 0.18 * (0.5 + 0.5 * Math.sin(this.time * 2.5 + g.phase));
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(g.x, g.y, g.size * 3.5, g.size * 0.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Top and bottom shoreline banks
+    this._renderShoreline(isLevel2);
     ctx.restore();
+  }
+
+  _renderShoreline(isLevel2) {
+    const ctx = this.ctx;
+    const bankH = 38;
+    const bankColor = isLevel2 ? "#334155" : "#d6b87b";
+    const grassColor = isLevel2 ? "#1e293b" : "#15803d";
+    const foamColor = isLevel2 ? "rgba(186, 230, 253, 0.35)" : "rgba(255, 255, 255, 0.45)";
+
+    // Top bank
+    ctx.fillStyle = bankColor;
+    ctx.fillRect(0, 0, this.width, bankH);
+    ctx.fillStyle = grassColor;
+    ctx.fillRect(0, 0, this.width, bankH - 12);
+
+    // Bottom bank
+    ctx.fillStyle = bankColor;
+    ctx.fillRect(0, this.height - bankH, this.width, bankH);
+    ctx.fillStyle = grassColor;
+    ctx.fillRect(0, this.height - bankH + 12, this.width, bankH - 12);
+
+    // Animated shoreline foam
+    ctx.strokeStyle = foamColor;
+    ctx.lineWidth = 3;
+    for (const edgeY of [bankH + 2, this.height - bankH - 2]) {
+      ctx.beginPath();
+      for (let x = 0; x <= this.width; x += 20) {
+        const wave = Math.sin(x * 0.04 + this.time * 3) * 2.5;
+        if (x === 0) ctx.moveTo(x, edgeY + wave);
+        else ctx.lineTo(x, edgeY + wave);
+      }
+      ctx.stroke();
+    }
+
+    // Subtle channel marker buoys along the top/bottom edges
+    for (let x = 80; x < this.width; x += 160) {
+      for (const y of [bankH + 10, this.height - bankH - 10]) {
+        ctx.fillStyle = isLevel2 ? "#f59e0b" : "#ef4444";
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
 
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
     this.renderWaterBackground(state.currentLevel);
-
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.fillStyle = "rgba(241, 245, 249, 0.9)";
-    ctx.font = "700 28px 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("BOAT SPRINT — Architecture Ready", this.width / 2, this.height / 2);
-    ctx.restore();
   }
 }
