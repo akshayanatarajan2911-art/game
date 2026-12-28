@@ -6,7 +6,7 @@
 import { GAME_STATES, createInitialState } from "./src/state.js";
 import { InputManager } from "./src/input.js";
 import { GameRenderer } from "./src/renderer.js";
-import { clamp, pointInRect, resolveCircleRectPush } from "./src/physics.js";
+import { clamp, pointInRect, resolveCircleRectPush, circleIntersectsCircle, circleIntersectsRect } from "./src/physics.js";
 import { createLevelData } from "./src/levels.js";
 
 const canvas = document.getElementById("gameCanvas");
@@ -57,6 +57,13 @@ function loadLevel(levelNumber) {
   state.timeRemaining = state.levelData.timeLimit;
   state.elapsedTime = 0;
   state.collisions = 0;
+  state.score = 0;
+  state.objectives = {
+    steps: (state.levelData.objectives.steps || []).map((s) => ({ ...s, completed: false })),
+    currentStep: 0,
+    targets: (state.levelData.objectives.targets || []).map((t) => ({ ...t, completed: false })),
+    allComplete: false,
+  };
 }
 
 loadLevel(1);
@@ -209,12 +216,58 @@ function updateHud() {
   }
 }
 
+function updateObjectives() {
+  const boat = state.boat;
+  const obj = state.objectives;
+
+  if (state.currentLevel === 1) {
+    const active = obj.steps[obj.currentStep];
+    if (active && circleIntersectsCircle(boat.x, boat.y, boat.radius, active.x, active.y, active.r)) {
+      active.completed = true;
+      obj.currentStep += 1;
+      state.score += 250;
+      if (obj.currentStep >= obj.steps.length) {
+        obj.allComplete = true;
+      }
+    }
+  } else if (state.currentLevel === 2) {
+    let completedCount = 0;
+    for (const target of obj.targets) {
+      if (!target.completed && circleIntersectsCircle(boat.x, boat.y, boat.radius, target.x, target.y, target.r)) {
+        target.completed = true;
+        state.score += 350;
+      }
+      if (target.completed) completedCount += 1;
+    }
+    obj.allComplete = obj.targets.length > 0 && completedCount === obj.targets.length;
+  }
+
+  // Finish-line detection only when all objectives are complete
+  if (obj.allComplete && state.levelData?.finish) {
+    if (circleIntersectsRect(boat.x, boat.y, boat.radius, state.levelData.finish)) {
+      const timeBonus = Math.round(state.timeRemaining * 15);
+      const penalty = state.collisions * 35;
+      state.score = Math.max(0, state.score + 500 + timeBonus - penalty);
+      state.completedLevels[state.currentLevel] = true;
+      if (state.score > (state.bestScores[state.currentLevel] || 0)) {
+        state.bestScores[state.currentLevel] = state.score;
+      }
+      state.phase = GAME_STATES.LEVEL_COMPLETE;
+    }
+  }
+}
+
 function update(dt) {
   if (state.phase !== GAME_STATES.PLAYING) return;
   state.elapsedTime += dt;
   state.timeRemaining = Math.max(0, state.timeRemaining - dt);
+  if (state.timeRemaining <= 0) {
+    state.phase = GAME_STATES.GAME_OVER;
+    return;
+  }
   updateGates(dt);
   updateBoatPhysics(dt);
+  updateObjectives();
 }
 
 function gameLoop(now) {
