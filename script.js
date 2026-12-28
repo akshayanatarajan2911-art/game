@@ -6,6 +6,7 @@
 import { GAME_STATES, createInitialState } from "./src/state.js";
 import { InputManager } from "./src/input.js";
 import { GameRenderer } from "./src/renderer.js";
+import { clamp } from "./src/physics.js";
 
 const canvas = document.getElementById("gameCanvas");
 const state = createInitialState();
@@ -60,9 +61,30 @@ input.attach();
 
 let lastTime = performance.now();
 
+function updateBoatControls(dt) {
+  const move = input.getMovementVector();
+  const boat = state.boat;
+  const speed = 220;
+
+  boat.x = clamp(boat.x + move.x * speed * dt, 34, canvas.width - 34);
+  boat.y = clamp(boat.y + move.y * speed * dt, 58, canvas.height - 58);
+
+  if (move.x !== 0 || move.y !== 0) {
+    const targetAngle = Math.atan2(move.y, move.x);
+    let diff = targetAngle - boat.angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    boat.angle += diff * Math.min(1, dt * 12);
+  }
+}
+
 function gameLoop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
+
+  if (state.phase === GAME_STATES.PLAYING) {
+    updateBoatControls(dt);
+  }
 
   renderer.renderFrame(state, dt);
   requestAnimationFrame(gameLoop);

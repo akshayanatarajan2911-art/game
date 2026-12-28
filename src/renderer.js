@@ -118,9 +118,65 @@ export class GameRenderer {
     }
   }
 
+  renderBoat(boat) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(boat.x, boat.y);
+    ctx.rotate(boat.angle);
+
+    // Subtle drop shadow on water
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(-2, 5, 23, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hull
+    ctx.fillStyle = boat.hitCooldown > 0 && Math.floor(this.time * 18) % 2 === 0
+      ? "#ef4444"
+      : "#f8fafc";
+    ctx.beginPath();
+    ctx.moveTo(24, 0);
+    ctx.quadraticCurveTo(10, -13, -18, -11);
+    ctx.lineTo(-22, -6);
+    ctx.lineTo(-22, 6);
+    ctx.lineTo(-18, 11);
+    ctx.quadraticCurveTo(10, 13, 24, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    // Racing stripe
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.moveTo(19, 0);
+    ctx.lineTo(-14, -5);
+    ctx.lineTo(-14, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cockpit
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath();
+    ctx.roundRect(-10, -5.5, 16, 11, 4);
+    ctx.fill();
+    ctx.fillStyle = "#bae6fd";
+    ctx.beginPath();
+    ctx.roundRect(-6, -3.5, 8, 7, 2.5);
+    ctx.fill();
+
+    // Outboard motor
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(-26, -4, 6, 8);
+
+    ctx.restore();
+  }
+
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
     this.renderWaterBackground(state.currentLevel);
+    this.renderBoat(state.boat);
   }
 }
