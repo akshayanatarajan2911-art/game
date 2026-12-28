@@ -10,6 +10,63 @@
   <div id="app" class="app-shell">
     <main class="game-stage" aria-label="Boat Sprint Game Area">
       <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section id="menuOverlay" class="overlay active" aria-label="Main Menu">
+        <div class="panel menu-panel">
+          <div class="badge">GAME ID: G0253</div>
+          <h1 class="game-title">BOAT SPRINT</h1>
+          <p class="subtitle">Race currents, clear moving gates, master both courses.</p>
+
+          <div class="level-select" role="group" aria-label="Select Level">
+            <button id="selectLevel1" class="chip active" type="button">Level 1: Current Challenge</button>
+            <button id="selectLevel2" class="chip" type="button">Level 2: Advanced Currents</button>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btnPlay" class="btn btn-primary" type="button">Play Race</button>
+            <button id="btnInstructions" class="btn btn-secondary" type="button">Instructions</button>
+            <button id="btnSettings" class="btn btn-secondary" type="button">Settings</button>
+          </div>
+
+          <div class="best-scores-bar">
+            <span>Best L1: <strong id="menuBestL1">0</strong></span>
+            <span>Best L2: <strong id="menuBestL2">0</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section id="instructionsOverlay" class="overlay" aria-label="Instructions">
+        <div class="panel modal-panel">
+          <h2>How to Play</h2>
+          <ul class="instructions-list">
+            <li><strong>Move:</strong> Arrow Keys or <code>W A S D</code></li>
+            <li><strong>Pause:</strong> <code>P</code> or <code>Esc</code></li>
+            <li><strong>Restart:</strong> <code>R</code></li>
+            <li><strong>Level 1:</strong> Complete Checkpoint 1 &rarr; Checkpoint 2 &rarr; Finish Line.</li>
+            <li><strong>Level 2:</strong> Clear <strong>both</strong> simultaneous Targets (A &amp; B) before the Finish Line.</li>
+            <li>Use water currents for speed, avoid rocks, barriers, moving gates, and drifting hazards.</li>
+          </ul>
+          <button id="btnCloseInstructions" class="btn btn-primary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+      <!-- Settings Overlay -->
+      <section id="settingsOverlay" class="overlay" aria-label="Settings">
+        <div class="panel modal-panel">
+          <h2>Settings</h2>
+          <div class="setting-row">
+            <label for="toggleSfx">Sound Effects</label>
+            <input id="toggleSfx" type="checkbox" checked />
+          </div>
+          <div class="setting-row">
+            <label for="toggleMusic">Background Music</label>
+            <input id="toggleMusic" type="checkbox" checked />
+          </div>
+          <button id="btnCloseSettings" class="btn btn-primary" type="button">Save &amp; Back</button>
+        </div>
+      </section>
     </main>
   </div>
   <script type="module" src="script.js"></script>
