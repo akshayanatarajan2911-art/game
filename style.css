@@ -289,3 +289,26 @@ body {
   accent-color: var(--accent-cyan);
   cursor: pointer;
 }
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 6px;
+  }
+
+  .panel {
+    padding: 20px 18px;
+  }
+
+  .hud {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    gap: 4px;
+  }
+
+  .hud-pill,
+  .hud-btn {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
