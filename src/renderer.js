@@ -332,6 +332,62 @@ export class GameRenderer {
     ctx.restore();
   }
 
+  renderObjectives(objectives, level) {
+    const ctx = this.ctx;
+    if (!objectives) return;
+
+    const pulse = 1 + 0.12 * Math.sin(this.time * 5);
+
+    if (level === 1 && objectives.steps) {
+      objectives.steps.forEach((step, idx) => {
+        const isCurrent = idx === objectives.currentStep && !step.completed;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(step.x, step.y, step.r * (isCurrent ? pulse : 1), 0, Math.PI * 2);
+        if (step.completed) {
+          ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+          ctx.strokeStyle = "#10b981";
+        } else if (isCurrent) {
+          ctx.fillStyle = "rgba(245, 158, 11, 0.28)";
+          ctx.strokeStyle = "#fbbf24";
+        } else {
+          ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+        }
+        ctx.lineWidth = 3;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 13px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(step.completed ? "✓" : String(idx + 1), step.x, step.y);
+        ctx.restore();
+      });
+    }
+
+    if (level === 2 && objectives.targets) {
+      for (const target of objectives.targets) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, target.r * (target.completed ? 1 : pulse), 0, Math.PI * 2);
+        ctx.fillStyle = target.completed ? "rgba(16, 185, 129, 0.28)" : "rgba(34, 211, 238, 0.28)";
+        ctx.strokeStyle = target.completed ? "#10b981" : "#22d3ee";
+        ctx.lineWidth = 3;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 14px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(target.completed ? "✓" : target.id, target.x, target.y);
+        ctx.restore();
+      }
+    }
+  }
+
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
@@ -339,6 +395,7 @@ export class GameRenderer {
     if (state.levelData) {
       this.renderCurrents(state.levelData.currents);
       this.renderFinishLine(state.levelData.finish, state.objectives.allComplete);
+      this.renderObjectives(state.objectives, state.currentLevel);
       this.renderObstacles(state.levelData.obstacles);
       this.renderGates(state.levelData.gates);
     }

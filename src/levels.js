@@ -58,7 +58,10 @@ export function createLevelData(levelNumber) {
     hazards: [],
     objectives: {
       mode: "sequential",
-      steps: [],
+      steps: [
+        { id: "CP1", label: "Checkpoint 1", x: 325, y: 145, r: 30, completed: false },
+        { id: "CP2", label: "Checkpoint 2", x: 660, y: 430, r: 30, completed: false },
+      ],
       currentStep: 0,
     },
   };
