@@ -11,6 +11,18 @@
     <main class="game-stage" aria-label="Boat Sprint Game Area">
       <canvas id="gameCanvas" width="960" height="600"></canvas>
 
+      <!-- Racing HUD -->
+      <header id="hud" class="hud hidden" aria-label="Race HUD">
+        <div class="hud-pill">Level: <strong id="hudLevel">1</strong></div>
+        <div class="hud-pill">Time: <strong id="hudTime">60.0s</strong></div>
+        <div class="hud-pill">Score: <strong id="hudScore">0</strong></div>
+        <div class="hud-pill">Progress: <strong id="hudProgress">0/2</strong></div>
+        <div class="hud-actions">
+          <button id="btnPause" class="hud-btn" type="button" title="Pause (P)">Pause</button>
+          <button id="btnRestartHud" class="hud-btn" type="button" title="Restart (R)">Restart</button>
+        </div>
+      </header>
+
       <!-- Main Menu Overlay -->
       <section id="menuOverlay" class="overlay active" aria-label="Main Menu">
         <div class="panel menu-panel">

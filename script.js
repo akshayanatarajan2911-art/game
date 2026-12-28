@@ -181,6 +181,34 @@ function updateBoatPhysics(dt) {
   }
 }
 
+const hud = document.getElementById("hud");
+const hudLevel = document.getElementById("hudLevel");
+const hudTime = document.getElementById("hudTime");
+const hudScore = document.getElementById("hudScore");
+const hudProgress = document.getElementById("hudProgress");
+
+function updateHud() {
+  const showHud =
+    state.phase === GAME_STATES.PLAYING ||
+    state.phase === GAME_STATES.PAUSED ||
+    state.phase === GAME_STATES.READY;
+  hud.classList.toggle("hidden", !showHud);
+
+  hudLevel.textContent = String(state.currentLevel);
+  hudTime.textContent = `${state.timeRemaining.toFixed(1)}s`;
+  hudScore.textContent = String(Math.round(state.score));
+
+  if (state.currentLevel === 2) {
+    const done = state.objectives.targets.filter((t) => t.completed).length;
+    const total = state.objectives.targets.length || 2;
+    hudProgress.textContent = `Targets ${done}/${total}`;
+  } else {
+    const done = state.objectives.currentStep;
+    const total = state.objectives.steps.length || 2;
+    hudProgress.textContent = `Step ${done}/${total}`;
+  }
+}
+
 function update(dt) {
   if (state.phase !== GAME_STATES.PLAYING) return;
   state.elapsedTime += dt;
@@ -194,6 +222,7 @@ function gameLoop(now) {
   lastTime = now;
 
   update(dt);
+  updateHud();
   renderer.renderFrame(state, dt);
   requestAnimationFrame(gameLoop);
 }
