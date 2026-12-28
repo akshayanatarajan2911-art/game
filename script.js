@@ -29,6 +29,16 @@ const selectLevel2 = document.getElementById("selectLevel2");
 const toggleSfx = document.getElementById("toggleSfx");
 const toggleMusic = document.getElementById("toggleMusic");
 
+const menuBestL1 = document.getElementById("menuBestL1");
+const menuBestL2 = document.getElementById("menuBestL2");
+
+function refreshBestScoresUI() {
+  if (menuBestL1) menuBestL1.textContent = String(state.bestScores[1] || 0);
+  if (menuBestL2) menuBestL2.textContent = String(state.bestScores[2] || 0);
+}
+
+refreshBestScoresUI();
+
 function showOverlay(target) {
   [menuOverlay, instructionsOverlay, settingsOverlay].forEach((el) => {
     el.classList.toggle("active", el === target);
@@ -273,6 +283,7 @@ function updateObjectives() {
       state.completedLevels[state.currentLevel] = true;
       if (state.score > (state.bestScores[state.currentLevel] || 0)) {
         state.bestScores[state.currentLevel] = state.score;
+        refreshBestScoresUI();
       }
       state.phase = GAME_STATES.LEVEL_COMPLETE;
     } else {
