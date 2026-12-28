@@ -219,12 +219,64 @@ export class GameRenderer {
     }
   }
 
+  renderObstacles(obstacles) {
+    const ctx = this.ctx;
+    if (!obstacles) return;
+
+    for (const obs of obstacles) {
+      ctx.save();
+      if (obs.type === "rock") {
+        const cx = obs.x + obs.w / 2;
+        const cy = obs.y + obs.h / 2;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(cx + 3, cy + 6, obs.w * 0.5, obs.h * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#64748b";
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 18);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#334155";
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        ctx.roundRect(obs.x + 8, obs.y + 7, obs.w * 0.55, obs.h * 0.42, 10);
+        ctx.fill();
+      } else {
+        // Floating striped barrier
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 6);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#7c2d12";
+        ctx.stroke();
+
+        ctx.fillStyle = "#fef3c7";
+        if (obs.w >= obs.h) {
+          for (let x = obs.x + 10; x < obs.x + obs.w - 10; x += 24) {
+            ctx.fillRect(x, obs.y + 3, 10, obs.h - 6);
+          }
+        } else {
+          for (let y = obs.y + 10; y < obs.y + obs.h - 10; y += 24) {
+            ctx.fillRect(obs.x + 3, y, obs.w - 6, 10);
+          }
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
     this.renderWaterBackground(state.currentLevel);
     if (state.levelData) {
       this.renderCurrents(state.levelData.currents);
+      this.renderObstacles(state.levelData.obstacles);
     }
     this.renderBoat(state.boat);
   }

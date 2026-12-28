@@ -6,7 +6,7 @@
 import { GAME_STATES, createInitialState } from "./src/state.js";
 import { InputManager } from "./src/input.js";
 import { GameRenderer } from "./src/renderer.js";
-import { clamp, pointInRect } from "./src/physics.js";
+import { clamp, pointInRect, resolveCircleRectPush } from "./src/physics.js";
 import { createLevelData } from "./src/levels.js";
 
 const canvas = document.getElementById("gameCanvas");
@@ -134,6 +134,16 @@ function updateBoatPhysics(dt) {
 
   if (boat.hitCooldown > 0) {
     boat.hitCooldown = Math.max(0, boat.hitCooldown - dt);
+  }
+
+  // Static obstacle collisions
+  if (state.levelData?.obstacles) {
+    for (const obs of state.levelData.obstacles) {
+      if (resolveCircleRectPush(boat, obs) && boat.hitCooldown <= 0) {
+        boat.hitCooldown = 0.45;
+        state.collisions += 1;
+      }
+    }
   }
 }
 

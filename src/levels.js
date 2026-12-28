@@ -16,7 +16,13 @@ export function createLevelData(levelNumber) {
         { x: 250, y: 375, w: 230, h: 140, fx: -175, fy: -70, baseFx: -175, baseFy: -70, variable: true },
         { x: 520, y: 180, w: 210, h: 210, fx: 195, fy: 95, baseFx: 195, baseFy: 95, variable: true },
       ],
-      obstacles: [],
+      obstacles: [
+        { type: "rock", x: 185, y: 245, w: 58, h: 52 },
+        { type: "rock", x: 430, y: 120, w: 62, h: 54 },
+        { type: "barrier", x: 465, y: 290, w: 120, h: 22 },
+        { type: "rock", x: 645, y: 420, w: 56, h: 52 },
+        { type: "barrier", x: 745, y: 165, w: 24, h: 120 },
+      ],
       gates: [],
       hazards: [],
       objectives: {
@@ -36,7 +42,12 @@ export function createLevelData(levelNumber) {
       { x: 190, y: 105, w: 260, h: 130, fx: 155, fy: 15, baseFx: 155, baseFy: 15, variable: false },
       { x: 430, y: 350, w: 270, h: 130, fx: 140, fy: -30, baseFx: 140, baseFy: -30, variable: false },
     ],
-    obstacles: [],
+    obstacles: [
+      { type: "rock", x: 270, y: 265, w: 64, h: 54 },
+      { type: "barrier", x: 410, y: 175, w: 22, h: 110 },
+      { type: "rock", x: 560, y: 115, w: 58, h: 52 },
+      { type: "barrier", x: 685, y: 315, w: 22, h: 120 },
+    ],
     gates: [],
     hazards: [],
     objectives: {
