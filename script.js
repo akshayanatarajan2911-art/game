@@ -261,6 +261,33 @@ function updateObjectives() {
   }
 }
 
+function updateDynamicCurrents() {
+  if (!state.levelData?.currents) return;
+  for (let i = 0; i < state.levelData.currents.length; i++) {
+    const c = state.levelData.currents[i];
+    if (!c.variable) continue;
+    const wave = 0.72 + 0.55 * Math.sin(state.elapsedTime * 1.1 + i * 1.7);
+    c.fx = c.baseFx * wave;
+    c.fy = c.baseFy * Math.cos(state.elapsedTime * 0.9 + i * 1.2);
+  }
+}
+
+function updateHazards(dt) {
+  if (!state.levelData?.hazards) return;
+  for (const h of state.levelData.hazards) {
+    h.x += h.vx * dt;
+    h.y += h.vy * dt;
+    if (h.minX !== undefined && (h.x < h.minX || h.x > h.maxX)) {
+      h.x = clamp(h.x, h.minX, h.maxX);
+      h.vx *= -1;
+    }
+    if (h.minY !== undefined && (h.y < h.minY || h.y > h.maxY)) {
+      h.y = clamp(h.y, h.minY, h.maxY);
+      h.vy *= -1;
+    }
+  }
+}
+
 function update(dt) {
   if (state.phase !== GAME_STATES.PLAYING) return;
   state.elapsedTime += dt;
@@ -269,7 +296,9 @@ function update(dt) {
     state.phase = GAME_STATES.GAME_OVER;
     return;
   }
+  updateDynamicCurrents();
   updateGates(dt);
+  updateHazards(dt);
   updateBoatPhysics(dt);
   updateObjectives();
 }
