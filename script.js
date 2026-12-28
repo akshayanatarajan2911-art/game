@@ -1,24 +1,27 @@
 /**
  * BOAT SPRINT (G0253)
- * Entry point - Phase 01 initialization
+ * Main coordinator connecting state, input, physics and renderer modules.
  */
 
+import { createInitialState } from "./src/state.js";
+import { InputManager } from "./src/input.js";
+import { GameRenderer } from "./src/renderer.js";
+
 const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+const state = createInitialState();
+const input = new InputManager();
+const renderer = new GameRenderer(canvas);
 
-function initPlaceholder() {
-  ctx.fillStyle = "#082f49";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+input.attach();
 
-  ctx.fillStyle = "#f1f5f9";
-  ctx.font = "700 42px 'Segoe UI', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("BOAT SPRINT", canvas.width / 2, canvas.height / 2 - 20);
+let lastTime = performance.now();
 
-  ctx.fillStyle = "#22d3ee";
-  ctx.font = "500 18px 'Segoe UI', sans-serif";
-  ctx.fillText("G0253 — Project Initialized", canvas.width / 2, canvas.height / 2 + 24);
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  renderer.renderFrame(state, dt);
+  requestAnimationFrame(gameLoop);
 }
 
-initPlaceholder();
+requestAnimationFrame(gameLoop);
