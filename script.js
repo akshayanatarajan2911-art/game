@@ -186,6 +186,28 @@ function updateBoatPhysics(dt) {
       }
     }
   }
+
+  // Dynamic hazard collisions (circle vs circle with knockback)
+  if (state.levelData?.hazards) {
+    for (const h of state.levelData.hazards) {
+      if (circleIntersectsCircle(boat.x, boat.y, boat.radius, h.x, h.y, h.r)) {
+        const dx = boat.x - h.x;
+        const dy = boat.y - h.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = boat.radius + h.r - dist;
+        boat.x = clamp(boat.x + nx * overlap, 34, canvas.width - 34);
+        boat.y = clamp(boat.y + ny * overlap, 58, canvas.height - 58);
+        boat.vx = nx * 210;
+        boat.vy = ny * 210;
+        if (boat.hitCooldown <= 0) {
+          boat.hitCooldown = 0.65;
+          state.collisions += 1;
+        }
+      }
+    }
+  }
 }
 
 const hud = document.getElementById("hud");
