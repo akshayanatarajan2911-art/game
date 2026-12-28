@@ -23,7 +23,10 @@ export function createLevelData(levelNumber) {
         { type: "rock", x: 645, y: 420, w: 56, h: 52 },
         { type: "barrier", x: 745, y: 165, w: 24, h: 120 },
       ],
-      gates: [],
+      gates: [
+        { x: 350, y: 120, w: 20, h: 125, axis: "y", min: 55, max: 390, speed: 125, dir: 1 },
+        { x: 560, y: 260, w: 120, h: 20, axis: "x", min: 480, max: 730, speed: 115, dir: -1 },
+      ],
       hazards: [],
       objectives: {
         mode: "dual",
@@ -48,7 +51,10 @@ export function createLevelData(levelNumber) {
       { type: "rock", x: 560, y: 115, w: 58, h: 52 },
       { type: "barrier", x: 685, y: 315, w: 22, h: 120 },
     ],
-    gates: [],
+    gates: [
+      { x: 335, y: 110, w: 20, h: 120, axis: "y", min: 55, max: 400, speed: 95, dir: 1 },
+      { x: 605, y: 310, w: 20, h: 120, axis: "y", min: 65, max: 400, speed: 110, dir: -1 },
+    ],
     hazards: [],
     objectives: {
       mode: "sequential",

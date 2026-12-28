@@ -270,6 +270,37 @@ export class GameRenderer {
     }
   }
 
+  renderGates(gates) {
+    const ctx = this.ctx;
+    if (!gates) return;
+
+    for (const g of gates) {
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+      ctx.beginPath();
+      ctx.roundRect(g.x + 3, g.y + 5, g.w, g.h, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#e11d48";
+      ctx.beginPath();
+      ctx.roundRect(g.x, g.y, g.w, g.h, 6);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#881337";
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffe4e6";
+      if (g.axis === "y") {
+        ctx.fillRect(g.x + 4, g.y + 8, g.w - 8, 8);
+        ctx.fillRect(g.x + 4, g.y + g.h - 16, g.w - 8, 8);
+      } else {
+        ctx.fillRect(g.x + 8, g.y + 4, 8, g.h - 8);
+        ctx.fillRect(g.x + g.w - 16, g.y + 4, 8, g.h - 8);
+      }
+      ctx.restore();
+    }
+  }
+
   renderFrame(state, dt) {
     this.time += dt;
     this.clear();
@@ -277,6 +308,7 @@ export class GameRenderer {
     if (state.levelData) {
       this.renderCurrents(state.levelData.currents);
       this.renderObstacles(state.levelData.obstacles);
+      this.renderGates(state.levelData.gates);
     }
     this.renderBoat(state.boat);
   }

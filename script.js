@@ -80,6 +80,31 @@ input.attach();
 
 let lastTime = performance.now();
 
+function updateGates(dt) {
+  if (!state.levelData?.gates) return;
+  for (const gate of state.levelData.gates) {
+    if (gate.axis === "y") {
+      gate.y += gate.speed * gate.dir * dt;
+      if (gate.y <= gate.min) {
+        gate.y = gate.min;
+        gate.dir = 1;
+      } else if (gate.y + gate.h >= gate.max + gate.h) {
+        gate.y = gate.max;
+        gate.dir = -1;
+      }
+    } else {
+      gate.x += gate.speed * gate.dir * dt;
+      if (gate.x <= gate.min) {
+        gate.x = gate.min;
+        gate.dir = 1;
+      } else if (gate.x + gate.w >= gate.max + gate.w) {
+        gate.x = gate.max;
+        gate.dir = -1;
+      }
+    }
+  }
+}
+
 function updateBoatPhysics(dt) {
   const move = input.getMovementVector();
   const boat = state.boat;
@@ -145,6 +170,15 @@ function updateBoatPhysics(dt) {
       }
     }
   }
+  // Moving gate collisions
+  if (state.levelData?.gates) {
+    for (const gate of state.levelData.gates) {
+      if (resolveCircleRectPush(boat, gate) && boat.hitCooldown <= 0) {
+        boat.hitCooldown = 0.45;
+        state.collisions += 1;
+      }
+    }
+  }
 }
 
 function gameLoop(now) {
@@ -152,6 +186,7 @@ function gameLoop(now) {
   lastTime = now;
 
   if (state.phase === GAME_STATES.PLAYING) {
+    updateGates(dt);
     updateBoatPhysics(dt);
   }
 
