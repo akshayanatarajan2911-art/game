@@ -17,6 +17,48 @@ export class GameRenderer {
       phase: i * 0.9,
       size: 2 + (i % 3),
     }));
+
+    // Wake and splash particles
+    this.particles = [];
+    this.wakeTimer = 0;
+  }
+
+  updateAndRenderWake(boat, dt) {
+    this.wakeTimer += dt;
+    if (boat.speed > 25 && this.wakeTimer >= 0.035) {
+      this.wakeTimer = 0;
+      const rearX = boat.x - Math.cos(boat.angle) * 24;
+      const rearY = boat.y - Math.sin(boat.angle) * 24;
+      this.particles.push({
+        x: rearX + (Math.random() - 0.5) * 8,
+        y: rearY + (Math.random() - 0.5) * 8,
+        r: 4 + Math.random() * 4,
+        alpha: 0.55,
+        life: 0.48,
+      });
+      if (this.particles.length > 90) {
+        this.particles.shift();
+      }
+    }
+
+    const ctx = this.ctx;
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      p.r += 24 * dt;
+      p.alpha = Math.max(0, p.life * 1.1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(224, 242, 254, ${p.alpha.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   clear() {
@@ -434,6 +476,7 @@ export class GameRenderer {
       this.renderGates(state.levelData.gates);
       this.renderHazards(state.levelData.hazards);
     }
+    this.updateAndRenderWake(state.boat, dt);
     this.renderBoat(state.boat);
   }
 }
